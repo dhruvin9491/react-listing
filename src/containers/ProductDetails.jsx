@@ -18,7 +18,6 @@ const ProductDetails = () => {
     }, [id]);
 
     if (loading) return <Loader />;
-
     if (error) return <ErrorMessage message={error} />;
 
     const {
@@ -34,7 +33,7 @@ const ProductDetails = () => {
         warrantyInformation,
         shippingInformation,
         availabilityStatus,
-        reviews
+        reviews = []
     } = product;
 
     const discountedPrice = (
@@ -42,39 +41,43 @@ const ProductDetails = () => {
     ).toFixed(2);
 
     return (
-        <div className="container py-4">
-            <div className="row g-4">
-                {/* LEFT - IMAGE */}
+        <div className="container py-5">
+            <div className="row g-5 align-items-start">
+                {/* IMAGE */}
                 <div className="col-md-5">
-                    <div className="card border-0 shadow-sm">
+                    <div className="card border-0 shadow-sm p-3">
                         <img
                             src={thumbnail}
                             alt={title}
                             className="img-fluid rounded"
+                            style={{ objectFit: 'cover' }}
                         />
                     </div>
                 </div>
 
-                {/* RIGHT - DETAILS */}
+                {/* DETAILS */}
                 <div className="col-md-7">
-                    <h2 className="fw-bold">{title}</h2>
+                    <h2 className="fw-bold mb-2">{title}</h2>
 
-                    <p className="text-muted mb-1">
+                    <p className="text-muted mb-3">
                         {brand} • {category}
                     </p>
 
-                    <div className="d-flex align-items-center mb-3">
-                        <span className="badge bg-success me-2">
+                    <div className="d-flex gap-2 mb-3">
+                        <span className="badge bg-success px-3 py-2">
                             ⭐ {rating}
                         </span>
-                        <span className="text-muted small">
+                        <span className="badge bg-secondary px-3 py-2">
                             {availabilityStatus}
+                        </span>
+                        <span className={`badge px-3 py-2 ${stock > 0 ? 'bg-info' : 'bg-danger'}`}>
+                            Stock: {stock}
                         </span>
                     </div>
 
                     {/* PRICE */}
-                    <div className="mb-3">
-                        <span className="fs-3 fw-bold text-primary me-2">
+                    <div className="p-3 bg-light rounded mb-4">
+                        <span className="fs-2 fw-bold text-primary me-3">
                             ${discountedPrice}
                         </span>
                         <span className="text-muted text-decoration-line-through me-2">
@@ -85,24 +88,23 @@ const ProductDetails = () => {
                         </span>
                     </div>
 
-                    <p className="mb-4">{description}</p>
+                    <p className="mb-4 text-secondary">{description}</p>
 
-                    {/* INFO LIST */}
-                    <ul className="list-group list-group-flush mb-4">
-                        <li className="list-group-item">
-                            <strong>Stock:</strong> {stock}
-                        </li>
-                        <li className="list-group-item">
-                            <strong>Warranty:</strong> {warrantyInformation}
-                        </li>
-                        <li className="list-group-item">
-                            <strong>Shipping:</strong> {shippingInformation}
-                        </li>
-                    </ul>
+                    {/* INFO */}
+                    <div className="row mb-4">
+                        <div className="col-sm-6 mb-2">
+                            <strong>Warranty:</strong>
+                            <div className="text-muted">{warrantyInformation}</div>
+                        </div>
+                        <div className="col-sm-6 mb-2">
+                            <strong>Shipping:</strong>
+                            <div className="text-muted">{shippingInformation}</div>
+                        </div>
+                    </div>
 
                     {/* ACTION */}
-                    <button className="btn btn-primary btn-lg w-100">
-                        Add to Cart
+                    <button className="btn btn-primary btn-lg w-100 shadow-sm">
+                        🛒 Add to Cart
                     </button>
                 </div>
             </div>
@@ -110,31 +112,32 @@ const ProductDetails = () => {
             {/* REVIEWS */}
             <div className="row mt-5">
                 <div className="col-12">
-                    <h4 className="mb-3">Customer Reviews</h4>
+                    <h4 className="fw-bold mb-4">Customer Reviews</h4>
 
                     {reviews.length === 0 ? (
                         <p className="text-muted">No reviews yet.</p>
                     ) : (
-                        <div className="list-group">
+                        <div className="row g-3">
                             {reviews.map((review, index) => (
-                                <div
-                                    key={index}
-                                    className="list-group-item"
-                                >
-                                    <div className="d-flex justify-content-between">
-                                        <strong>{review.reviewerName}</strong>
-                                        <span className="badge bg-warning text-dark">
-                                            ⭐ {review.rating}
-                                        </span>
+                                <div key={index} className="col-md-6">
+                                    <div className="card h-100 shadow-sm border-0">
+                                        <div className="card-body">
+                                            <div className="d-flex justify-content-between mb-2">
+                                                <strong>{review.reviewerName}</strong>
+                                                <span className="badge bg-warning text-dark">
+                                                    ⭐ {review.rating}
+                                                </span>
+                                            </div>
+
+                                            <p className="text-muted mb-2">
+                                                {review.comment}
+                                            </p>
+
+                                            <small className="text-secondary">
+                                                {new Date(review.date).toLocaleDateString()}
+                                            </small>
+                                        </div>
                                     </div>
-
-                                    <p className="mb-1">{review.comment}</p>
-
-                                    <small className="text-muted">
-                                        {new Date(
-                                            review.date
-                                        ).toLocaleDateString()}
-                                    </small>
                                 </div>
                             ))}
                         </div>
